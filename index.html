@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alfaro Haus — Portfolio 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-bg: #dce8f5;
+      --color-text: #111111;
+      --color-text-muted: #888888;
+      --font-main: 'Fraunces', Georgia, serif;
+      --transition: 0.4s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-snap-type: y proximity;
+      overflow-y: scroll;
+      scroll-behavior: smooth;
+    }
+
+    @property --bg-top {
+      syntax: '<color>';
+      inherits: false;
+      initial-value: #dce8f5;
+    }
+
+    @property --bg-bottom {
+      syntax: '<color>';
+      inherits: false;
+      initial-value: #c2d4ea;
+    }
+
+    body {
+      font-family: var(--font-main);
+      color: var(--color-text);
+      background: linear-gradient(135deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      transition: --bg-top 0.8s ease, --bg-bottom 0.8s ease;
+      position: relative;
+      min-height: 100vh;
+    }
+
+
+    /* Scroll sections (invisible triggers) */
+    .snap-section {
+      height: 100vh;
+      scroll-snap-align: start;
+      position: relative;
+    }
+
+    /* Nav — fixed */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 40px;
+      z-index: 100;
+      background: transparent;
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      font-variation-settings: "opsz" 24;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-logo svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links li {
+      position: relative;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 400;
+      font-variation-settings: "opsz" 14;
+      color: var(--color-text);
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      opacity: 0.6;
+    }
+
+    .nav-dot {
+      position: absolute;
+      left: -14px;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--color-text);
+      transform: translateY(-50%) scale(0);
+      transition: transform 0.2s ease;
+    }
+
+    .nav-links li:hover .nav-dot {
+      transform: translateY(-50%) scale(1);
+    }
+
+    /* Orbit — fixed center, spans viewport */
+    .orbit-fixed {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 92vw;
+      height: 80vh;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .orbit-fixed .label,
+    .orbit-fixed .center-image-wrap {
+      pointer-events: auto;
+    }
+
+    /* SVG orbits */
+    .orbit-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .orbit-path {
+      fill: none;
+      stroke: var(--color-text);
+      stroke-width: 1.2;
+      transition: opacity var(--transition);
+    }
+
+    .orbit-path-1 {
+      stroke-width: 2;
+      stroke-dasharray: 1600;
+      stroke-dashoffset: 1600;
+      animation: drawOrbit 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .orbit-path-2 {
+      stroke-dasharray: 1600;
+      stroke-dashoffset: 1600;
+      animation: drawOrbit 1.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+    }
+
+    @keyframes drawOrbit {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Sun — glow layers with JS-driven color transitions */
+    .sun-outer, .sun-mid, .sun-core {
+      transition: r 0.8s ease, opacity 0.8s ease;
+    }
+
+    .sun-outer {
+      opacity: 0;
+      transform-origin: 380px 250px;
+      animation: sunFadeIn 1.2s ease 0.6s forwards, sunPulseOuter 4s ease-in-out 1.8s infinite;
+    }
+
+    .sun-mid {
+      opacity: 0;
+      transform-origin: 380px 250px;
+      animation: sunFadeIn 1s ease 0.8s forwards, sunPulseMid 4s ease-in-out 1.8s infinite;
+    }
+
+    .sun-core {
+      opacity: 0;
+      animation: sunFadeIn 0.8s ease 1s forwards;
+    }
+
+    @keyframes sunFadeIn {
+      to { opacity: 1; }
+    }
+
+    @keyframes sunPulseOuter {
+      0%, 100% { r: 100; opacity: 1; }
+      50% { r: 112; opacity: 0.85; }
+    }
+
+    @keyframes sunPulseMid {
+      0%, 100% { r: 58; opacity: 1; }
+      50% { r: 64; opacity: 0.9; }
+    }
+
+
+    /* Labels */
+    .label {
+      position: absolute;
+      font-size: 18px;
+      font-weight: 400;
+      font-variation-settings: "opsz" 12;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: filter var(--transition), opacity var(--transition);
+      opacity: 0;
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    .label svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .label.dimmed {
+      filter: blur(2px);
+      opacity: 0.3 !important;
+    }
+
+    .label.active {
+      filter: none;
+      opacity: 1 !important;
+    }
+
+    /* Labels — positioned dynamically by JS based on orbit size */
+    .label-maker {
+      animation-delay: 1.2s;
+    }
+
+    .label-leader {
+      animation-delay: 1.4s;
+    }
+
+    .label-generalist {
+      animation-delay: 1.6s;
+    }
+
+    .label-multidisciplinary {
+      animation-delay: 1.8s;
+    }
+
+    /* Description text (appears near active label) */
+    .label .description {
+      position: absolute;
+      font-size: 12px;
+      font-weight: 400;
+      font-style: italic;
+      font-variation-settings: "opsz" 11;
+      line-height: 1.5;
+      width: 340px;
+      opacity: 0;
+      transition: opacity var(--transition);
+      color: var(--color-text);
+      pointer-events: none;
+    }
+
+    .label.active .description {
+      opacity: 1;
+    }
+
+    /* Top orbit labels: paragraph ABOVE, aligned outward */
+    .label-maker .description {
+      bottom: 100%;
+      left: 0;
+      margin-bottom: 6px;
+      text-align: left;
+    }
+
+    .label-leader .description {
+      bottom: 100%;
+      right: 0;
+      left: auto;
+      margin-bottom: 6px;
+      text-align: right;
+    }
+
+    /* Bottom orbit labels: paragraph BELOW, aligned outward */
+    .label-generalist .description {
+      top: 100%;
+      left: 0;
+      margin-top: 6px;
+      text-align: left;
+    }
+
+    .label-multidisciplinary .description {
+      top: 100%;
+      right: 0;
+      left: auto;
+      margin-top: 6px;
+      text-align: right;
+    }
+
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    /* Center image */
+    .center-image-wrap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -55%);
+      width: 220px;
+      height: 130px;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .center-image-wrap.visible {
+      opacity: 1;
+    }
+
+    .center-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Multidisciplinary has two images side by side */
+    .center-image-wrap.eclectic-images {
+      width: 280px;
+      height: 160px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .center-image-wrap.eclectic-images img {
+      width: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Single sparkle — follows cursor, locks to dots as indicator */
+    .sparkle {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      margin-top: -40px;
+      margin-left: -40px;
+      pointer-events: none;
+      z-index: 200;
+      opacity: 0;
+      animation: fadeIn 0.4s ease 1.7s forwards;
+    }
+
+    .sparkle.locked {
+      transition: top 0.5s cubic-bezier(0.4, 0, 0.2, 1), left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .sparkle svg {
+      animation: shimmer 2.5s ease-in-out infinite;
+      transition: transform 0.4s ease;
+    }
+
+    .sparkle.on-dot svg {
+      transform: scale(1.6);
+      animation: none;
+      opacity: 1;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { opacity: 0.7; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    /* Footer — fixed bottom */
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      z-index: 100;
+      font-size: 12px;
+      font-weight: 400;
+      font-variation-settings: "opsz" 12;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: var(--color-text-muted);
+    }
+
+    .footer-left a {
+      color: var(--color-text);
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .footer-left a:hover {
+      opacity: 0.6;
+    }
+
+    .footer-right {
+      font-style: italic;
+      font-variation-settings: "opsz" 14;
+      font-size: 14px;
+    }
+
+    /* Scroll indicator */
+    .scroll-hint {
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--color-text-muted);
+      opacity: 0;
+      animation: fadeIn 0.6s ease 2.8s forwards;
+      transition: opacity 0.4s ease;
+    }
+
+    .scroll-hint.hidden {
+      opacity: 0 !important;
+    }
+
+    .scroll-hint svg {
+      width: 16px;
+      height: 16px;
+      animation: bobDown 1.5s ease-in-out infinite;
+    }
+
+    @keyframes bobDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
+    }
+
+    /* Responsive */
+    @media (max-width: 680px) {
+      .orbit-fixed {
+        width: 95vw;
+        height: 70vh;
+      }
+
+      nav { padding: 16px 20px; }
+      .nav-links { gap: 20px; }
+      footer { padding: 16px 20px; }
+
+      .label .description {
+        width: 180px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5L12 3l9 7.5"/>
+        <path d="M5 9.5V19a1 1 0 001 1h12a1 1 0 001-1V9.5"/>
+      </svg>
+      Alfaro Haus
+    </div>
+    <ul class="nav-links">
+      <li><span class="nav-dot"></span><a href="#">Work</a></li>
+      <li><span class="nav-dot"></span><a href="#">About</a></li>
+      <li><span class="nav-dot"></span><a href="#">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Fixed orbit visualization -->
+  <div class="orbit-fixed" id="orbit">
+
+    <!-- SVG orbital paths -->
+    <svg class="orbit-svg" viewBox="-60 -60 880 620" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff7e6" stop-opacity="0.7" />
+          <stop offset="20%" stop-color="#ffeed0" stop-opacity="0.45" />
+          <stop offset="50%" stop-color="#ffe4b0" stop-opacity="0.18" />
+          <stop offset="80%" stop-color="#ffd890" stop-opacity="0.05" />
+          <stop offset="100%" stop-color="#ffd080" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="sunCore" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8" />
+          <stop offset="40%" stop-color="#fffaee" stop-opacity="0.5" />
+          <stop offset="80%" stop-color="#fff0d0" stop-opacity="0.2" />
+          <stop offset="100%" stop-color="#ffe8b8" stop-opacity="0" />
+        </radialGradient>
+        <filter id="sunBlur">
+          <feGaussianBlur stdDeviation="14" />
+        </filter>
+        <filter id="sunBlurOuter">
+          <feGaussianBlur stdDeviation="32" />
+        </filter>
+      </defs>
+
+      <!-- Sun glow layers -->
+      <circle cx="380" cy="250" r="100" fill="url(#sunGlow)" filter="url(#sunBlurOuter)" class="sun-outer" />
+      <circle cx="380" cy="250" r="58" fill="url(#sunGlow)" filter="url(#sunBlur)" class="sun-mid" />
+      <circle cx="380" cy="250" r="24" fill="url(#sunCore)" class="sun-core" />
+
+      <!-- Orbit paths -->
+      <ellipse class="orbit-path orbit-path-1"
+        cx="380" cy="250" rx="320" ry="90"
+        transform="rotate(-24, 380, 250)" />
+      <ellipse class="orbit-path orbit-path-2"
+        cx="380" cy="250" rx="320" ry="90"
+        transform="rotate(11, 380, 250)" />
+
+      <!-- Dots on orbit paths -->
+      <circle cx="88" cy="380" r="3.5" fill="var(--color-text)" />
+      <circle cx="672" cy="120" r="3.5" fill="var(--color-text)" />
+      <circle cx="66" cy="189" r="3.5" fill="var(--color-text)" />
+      <circle cx="694" cy="311" r="3.5" fill="var(--color-text)" />
+    </svg>
+
+
+    <!-- Labels: icon + text, positioned outside orbit near dots -->
+    <div class="label label-generalist" data-section="generalist">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 2v1c0 1 2 1 2 2S3 6 3 7s2 1 2 2-2 1-2 2 2 1 2 2"/>
+        <path d="M18 6h.01"/>
+        <path d="M6 18h.01"/>
+        <path d="M20.83 8.83a4 4 0 0 0-5.66-5.66l-12 12a4 4 0 1 0 5.66 5.66Z"/>
+        <path d="M18 11.66V22a4 4 0 0 0 4-4V6"/>
+      </svg>
+      Generalist
+      <div class="description">I work across research, design, and delivery. The best solutions come from seeing the full picture, not just one slice of it.</div>
+    </div>
+
+    <div class="label label-maker" data-section="maker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 12h.01"/>
+        <path d="M16 12h.01"/>
+        <path d="m17 7 5 5-5 5"/>
+        <path d="m7 7-5 5 5 5"/>
+        <path d="M8 12h.01"/>
+      </svg>
+      Maker
+      <div class="description">I bring ideas to life with design and code. From interactive prototypes to fully built experiences, I learn by making and ship what I build.</div>
+    </div>
+
+    <div class="label label-multidisciplinary" data-section="multidisciplinary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="9" r="7"/>
+        <circle cx="15" cy="15" r="7"/>
+      </svg>
+      Multidisciplinary
+      <div class="description">I cross-pollinate from art, architecture, music, and history. The most interesting design decisions come from looking outside of design.</div>
+    </div>
+
+    <div class="label label-leader" data-section="leader">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/>
+        <path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"/>
+        <path d="m15 5 1.425-1.425"/>
+        <path d="m17 8 1.53-1.53"/>
+        <path d="M9.713 12.185 7 18"/>
+      </svg>
+      Leader
+      <div class="description">I partner with product, engineering, and go-to-market to connect design work to business outcomes. Design gets a seat at the table when the right people are pulling the right levers.</div>
+    </div>
+
+    <!-- Center images (one per section, toggled) -->
+    <div class="center-image-wrap" id="img-generalist">
+      <img src="images/generalist.jpg" alt="Sticky notes on table">
+    </div>
+
+    <div class="center-image-wrap" id="img-maker">
+      <img src="images/vibe-coder.jpg" alt="Terminal window">
+    </div>
+
+    <div class="center-image-wrap eclectic-images" id="img-multidisciplinary">
+      <img src="images/eclectic-1.jpg" alt="Art print">
+      <img src="images/eclectic-2.jpg" alt="Hilma af Klint painting">
+    </div>
+
+    <div class="center-image-wrap" id="img-leader">
+      <img src="images/strategist.jpg" alt="Team collaboration">
+    </div>
+
+    <!-- Single sparkle star -->
+    <div class="sparkle" id="sparkle">
+      <svg viewBox="-20 -20 64 64" width="80" height="80" overflow="visible">
+        <defs>
+          <radialGradient id="sparkleGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+            <stop offset="35%" stop-color="#ffffff" stop-opacity="0.95" />
+            <stop offset="60%" stop-color="#fffaee" stop-opacity="0.7" />
+            <stop offset="80%" stop-color="#fff0d0" stop-opacity="0.35" />
+            <stop offset="100%" stop-color="#ffe8b8" stop-opacity="0" />
+          </radialGradient>
+          <filter id="sparkleGlow" x="-400%" y="-400%" width="900%" height="900%">
+            <!-- Warm diffuse glow matching center sun -->
+            <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="glow"/>
+            <feFlood flood-color="#ffeed0" flood-opacity="0.6" result="color"/>
+            <feComposite in="color" in2="glow" operator="in" result="coloredGlow"/>
+            <!-- Soften star edges -->
+            <feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="softStar"/>
+            <feMerge>
+              <feMergeNode in="coloredGlow"/>
+              <feMergeNode in="coloredGlow"/>
+              <feMergeNode in="softStar"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <path d="M12 -14 C12.2 10 13 12 38 12 C13 12.2 12.2 14 12 38 C11.8 14 11 12.2 -14 12 C11 11.8 11.8 10 12 -14Z" fill="url(#sparkleGrad)" filter="url(#sparkleGlow)"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Scroll hint -->
+  <div class="scroll-hint" id="scrollHint">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+    scroll
+  </div>
+
+  <!-- Invisible scroll snap sections -->
+  <section class="snap-section" id="section-intro"></section>
+  <section class="snap-section" id="section-generalist"></section>
+  <section class="snap-section" id="section-maker"></section>
+  <section class="snap-section" id="section-multidisciplinary"></section>
+  <section class="snap-section" id="section-leader"></section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-left">
+      <a href="https://www.linkedin.com/in/ednarosaalfaro/" target="_blank" rel="noopener">LinkedIn</a>
+      <span>&copy; 2026 Edna Rosa Alfaro</span>
+    </div>
+    <div class="footer-right">Where craft meets complexity.</div>
+  </footer>
+
+  <script>
+    const orbit = document.getElementById('orbit');
+    const labels = document.querySelectorAll('.label');
+    const sparkle = document.getElementById('sparkle');
+    const sections = ['intro', 'generalist', 'maker', 'multidisciplinary', 'leader'];
+    const imageIds = ['generalist', 'maker', 'multidisciplinary', 'leader'];
+    const scrollHint = document.getElementById('scrollHint');
+
+    let activeSection = 'intro';
+    let hoverSection = null;
+    let starLocked = false;
+    let lockSource = null;
+
+    // SVG viewBox constants
+    const vbX = -60, vbY = -60, vbW = 880, vbH = 620;
+
+    // Map SVG coords to div coords (responsive)
+    function svgToDiv(sx, sy) {
+      const rect = orbit.getBoundingClientRect();
+      const divW = rect.width;
+      const divH = rect.height;
+      const scaleX = divW / vbW;
+      const scaleY = divH / vbH;
+      // preserveAspectRatio xMidYMid meet: uniform scale, centered
+      const scale = Math.min(scaleX, scaleY);
+      const renderedW = vbW * scale;
+      const renderedH = vbH * scale;
+      const xOff = (divW - renderedW) / 2;
+      const yOff = (divH - renderedH) / 2;
+      return {
+        x: (sx - vbX) * scale + xOff,
+        y: (sy - vbY) * scale + yOff
+      };
+    }
+
+    // SVG dot positions (ellipse tips)
+    const dotSVG = {
+      generalist:        { x: 88, y: 380 },   // Ellipse 1 left tip
+      leader:            { x: 672, y: 120 },   // Ellipse 1 right tip
+      maker:             { x: 66, y: 189 },    // Ellipse 2 left tip
+      multidisciplinary: { x: 694, y: 311 },   // Ellipse 2 right tip
+    };
+
+    // Label positioning: each label radiates outward from the orbit center
+    // Left-side labels anchor their right edge near the dot, right-side labels anchor left edge
+    // Vertical: top labels push up, bottom labels push down
+    function positionLabelsAndStar() {
+      const dotPositions = {};
+      for (const key in dotSVG) {
+        dotPositions[key] = svgToDiv(dotSVG[key].x, dotSVG[key].y);
+      }
+      const rect = orbit.getBoundingClientRect();
+
+      // Position labels
+      labels.forEach(label => {
+        const section = label.dataset.section;
+        const dot = dotPositions[section];
+        if (!dot) return;
+
+        switch (section) {
+          case 'maker':
+            // Upper-left: label right edge near dot, slightly above
+            label.style.right = 'auto';
+            label.style.left = (dot.x - label.offsetWidth - 6) + 'px';
+            label.style.top = (dot.y - 16) + 'px';
+            break;
+          case 'leader':
+            // Upper-right: label left edge near dot, pushed well above
+            label.style.left = (dot.x + 10) + 'px';
+            label.style.right = 'auto';
+            label.style.top = (dot.y - 44) + 'px';
+            break;
+          case 'generalist':
+            // Lower-left: label right edge near dot, slightly below
+            label.style.right = 'auto';
+            label.style.left = (dot.x - label.offsetWidth - 6) + 'px';
+            label.style.top = (dot.y + 8) + 'px';
+            break;
+          case 'multidisciplinary':
+            // Lower-right: label left edge near dot, nearly at dot level
+            label.style.left = (dot.x + 10) + 'px';
+            label.style.right = 'auto';
+            label.style.top = (dot.y - 4) + 'px';
+            break;
+        }
+      });
+
+      // Reposition sparkle if locked
+      if (starLocked) {
+        const target = activeSection !== 'intro' ? activeSection : 'generalist';
+        const pos = dotPositions[target] || dotPositions.generalist;
+        sparkle.style.top = pos.y + 'px';
+        sparkle.style.left = pos.x + 'px';
+      }
+
+      return dotPositions;
+    }
+
+    // Initial positioning
+    positionLabelsAndStar();
+
+    // Reposition on resize
+    window.addEventListener('resize', () => {
+      positionLabelsAndStar();
+    });
+
+    function lockStarToDot(target, source) {
+      const pos = svgToDiv(dotSVG[target].x, dotSVG[target].y);
+      if (!pos) return;
+      starLocked = true;
+      lockSource = source || 'click';
+      sparkle.classList.add('locked');
+      sparkle.style.top = pos.y + 'px';
+      sparkle.style.left = pos.x + 'px';
+    }
+
+    function unlockStar() {
+      starX = parseFloat(sparkle.style.left) || 0;
+      starY = parseFloat(sparkle.style.top) || 0;
+      starLocked = false;
+      lockSource = null;
+      sparkle.classList.remove('locked');
+    }
+
+    let mouseX = 0, mouseY = 0;
+    let starX = 0, starY = 0;
+    let snapTarget = null; // {x, y} when near a dot
+
+    // Proximity threshold to dots (in px)
+    const PROXIMITY = 120;
+
+    document.addEventListener('mousemove', (e) => {
+      const rect = orbit.getBoundingClientRect();
+      const rawX = e.clientX - rect.left;
+      const rawY = e.clientY - rect.top;
+      mouseX = rawX + 20;
+      mouseY = rawY + 20;
+
+      // Check proximity using raw cursor position (no offset)
+      let closest = null;
+      let closestDist = Infinity;
+      for (const key in dotSVG) {
+        const pos = svgToDiv(dotSVG[key].x, dotSVG[key].y);
+        const dx = rawX - pos.x;
+        const dy = rawY - pos.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closest = key;
+        }
+      }
+
+      if (closestDist < PROXIMITY && closest) {
+        if (hoverSection !== closest) {
+          hoverSection = closest;
+          activate(closest);
+        }
+        // Ease sparkle toward the dot
+        if (!starLocked) {
+          const pos = svgToDiv(dotSVG[closest].x, dotSVG[closest].y);
+          snapTarget = pos;
+          sparkle.classList.add('on-dot');
+        }
+      } else if (hoverSection && !starLocked) {
+        hoverSection = null;
+        snapTarget = null;
+        sparkle.classList.remove('on-dot');
+        activate(activeSection);
+      }
+    });
+
+    function animateSparkle() {
+      if (!starLocked) {
+        let targetX, targetY;
+        if (snapTarget) {
+          // Ease toward exact dot position
+          targetX = snapTarget.x;
+          targetY = snapTarget.y;
+        } else {
+          // Follow cursor with offset
+          targetX = mouseX;
+          targetY = mouseY;
+        }
+        starX += (targetX - starX) * 0.05;
+        starY += (targetY - starY) * 0.05;
+        sparkle.style.top = starY + 'px';
+        sparkle.style.left = starX + 'px';
+      }
+      requestAnimationFrame(animateSparkle);
+    }
+    requestAnimationFrame(animateSparkle);
+
+    // Per-section gradient pairs [top-left, bottom-right]
+    const bgColors = {
+      intro:             ['#dce8f5', '#c2d4ea'],
+      generalist:        ['#e2daf0', '#cdc0e2'],
+      maker:             ['#f2ddd8', '#e2c8c0'],
+      multidisciplinary: ['#f5e2d0', '#e8d0b8'],
+      leader:            ['#f2d4d8', '#e2bcc4'],
+    };
+
+    function activate(sectionId) {
+      const target = sectionId;
+
+      // Toggle orbit has-active class
+      if (target === 'intro') {
+        orbit.classList.remove('has-active');
+      } else {
+        orbit.classList.add('has-active');
+      }
+
+      // Update labels and icons
+      labels.forEach(label => {
+        const labelSection = label.dataset.section;
+        if (target === 'intro') {
+          label.classList.remove('dimmed', 'active');
+        } else if (labelSection === target) {
+          label.classList.add('active');
+          label.classList.remove('dimmed');
+        } else {
+          label.classList.add('dimmed');
+          label.classList.remove('active');
+        }
+      });
+
+      // Update center images
+      imageIds.forEach(id => {
+        const imgWrap = document.getElementById('img-' + id);
+        if (id === target) {
+          imgWrap.classList.add('visible');
+        } else {
+          imgWrap.classList.remove('visible');
+        }
+      });
+
+      // Update background gradient
+      const [top, bottom] = bgColors[target] || bgColors.intro;
+      document.body.style.setProperty('--bg-top', top);
+      document.body.style.setProperty('--bg-bottom', bottom);
+
+    }
+
+    // IntersectionObserver for scroll-based activation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id.replace('section-', '');
+          activeSection = id;
+
+          if (id === 'intro') {
+            unlockStar();
+          }
+          activate(id);
+
+          // Hide scroll hint after first scroll
+          if (id !== 'intro') {
+            scrollHint.classList.add('hidden');
+          }
+        }
+      });
+    }, { threshold: 0.5 });
+
+    sections.forEach(id => {
+      const el = document.getElementById('section-' + id);
+      if (el) observer.observe(el);
+    });
+
+    // Click labels to lock
+    labels.forEach(label => {
+      label.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const section = label.dataset.section;
+        activeSection = section;
+        lockStarToDot(section, 'click');
+        activate(section);
+
+        // Scroll to corresponding section
+        const targetSection = document.getElementById('section-' + section);
+        if (targetSection) {
+          targetSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Click outside labels: reset to default state
+    document.addEventListener('click', () => {
+      activeSection = 'intro';
+      unlockStar();
+      activate('intro');
+    });
+  </script>
+
+</body>
+</html>
